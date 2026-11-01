@@ -1,0 +1,15 @@
+{
+ "errors": [],
+ "data": {
+  "values": [
+   {
+    "value": 4.5,
+    "label": "Ore ancora da consuntivare"
+   }
+  ],
+  "graph": {
+   "max": 80
+  }
+ },
+ "meta": []
+}

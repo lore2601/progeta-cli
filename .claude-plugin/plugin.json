@@ -1,0 +1,12 @@
+{
+  "name": "progeta",
+  "description": "Teach Claude Code to check missing hours, timesheet, ferie and permessi balances and to request absences on Progeta with the progeta CLI.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Lorenzo Magnanelli"
+  },
+  "homepage": "https://github.com/lore2601/progeta-cli",
+  "repository": "https://github.com/lore2601/progeta-cli",
+  "license": "Apache-2.0",
+  "keywords": ["progeta", "timesheet", "vacation", "leave", "skills"]
+}

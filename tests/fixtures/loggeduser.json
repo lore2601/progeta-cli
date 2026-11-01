@@ -1,0 +1,12 @@
+{
+ "errors": [],
+ "data": {
+  "status": "loggedin",
+  "userdata": {
+   "username": "mario.rossi",
+   "name": "Mario",
+   "surname": "Rossi"
+  }
+ },
+ "meta": []
+}

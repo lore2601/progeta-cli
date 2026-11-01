@@ -1,0 +1,12 @@
+{
+ "errors": [],
+ "data": {
+  "2026-10": {
+   "working_days_count": 22,
+   "days_count": 31,
+   "first_day": "2026-10-01",
+   "last_day": "2026-10-31"
+  }
+ },
+ "meta": []
+}
