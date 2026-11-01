@@ -164,6 +164,8 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
 def write_private(path: Path, text: str) -> None:
     """Write ``text`` to ``path`` atomically, creating parents, with ``0600`` permissions."""
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if path.parent.name == APP_DIR:
+        path.parent.chmod(0o700)  # `mkdir(parents=True)` ignores the mode for parents
     tmp = path.with_name(f".{path.name}.tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
