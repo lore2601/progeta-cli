@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
+### Changed
+
+- Dependency and CI updates (Dependabot).
+
 ### Changed
 
 - Absence types and ids are read from the request form of your own Progeta instead of a built-in table (the ids differ per company). `absences types` and `absences request` now need a login.
