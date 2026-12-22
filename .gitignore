@@ -18,6 +18,7 @@ htmlcov/
 profile.toml
 claims.jsonl
 .env
+*.env
 
 # Editors / OS
 .idea/
