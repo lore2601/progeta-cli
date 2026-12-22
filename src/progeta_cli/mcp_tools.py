@@ -5,7 +5,7 @@ Every command must appear in ``TOOLS`` or, with the reason, in ``EXCLUDED`` (a t
 
 from __future__ import annotations
 
-from progeta_cli.mcp_server import Tool
+from progeta_cli.mcp_server import Remote, Tool
 
 READ_ONLY_ENV = "PROGETA_READ_ONLY"
 SERIAL_READS = True  # calls share one web session, whose cookie can rotate
@@ -52,6 +52,14 @@ TOOLS = (
         help={"kind": "Name or id of the absence type, from progeta_absences_types."},
     ),
     Tool("doctor"),
+)
+
+REMOTE = Remote(
+    prefixes=("PROGETA_",),
+    keep=("PROGETA_READ_ONLY", "PROGETA_URL", "PROGETA_DAILY_HOURS", "PROGETA_TOKEN_HEADER"),
+    private_dirs=("PROGETA_CONFIG_DIR", "PROGETA_STATE_DIR"),
+    headers={"X-Progeta-Token": "PROGETA_TOKEN"},
+    required_headers=("X-Progeta-Token",),
 )
 
 EXCLUDED = {

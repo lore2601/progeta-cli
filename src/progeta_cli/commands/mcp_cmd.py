@@ -6,7 +6,7 @@ import sys
 
 import click
 
-from progeta_cli import __version__, mcp_server, mcp_tools
+from progeta_cli import __version__, config, mcp_server, mcp_tools
 from progeta_cli.commands._common import pass_app
 from progeta_cli.context import AppContext
 from progeta_cli.errors import SetupError, ValidationError
@@ -55,11 +55,14 @@ def group(
     docs/mcp.md. Needs the `mcp` extra: pipx install "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli".
 
     With --http it serves on http://HOST:PORT/mcp, for a remote server: see docs/mcp-remote.md.
-    Needs the `remote` extra. Authentication is set with PROGETA_MCP_* variables.
+    Needs the `remote` extra. Authentication is set with PROGETA_MCP_* variables. In this mode the
+    credentials stored on the server are never used.
     """
     root = ctx.find_root().command
     if list_tools:
-        catalog = mcp_server.tool_catalog(root, mcp_tools.TOOLS, read_only=read_only)
+        hidden = mcp_tools.REMOTE.local_only if over_http else ()
+        tools = [t for t in mcp_tools.TOOLS if t.command not in hidden]
+        catalog = mcp_server.tool_catalog(root, tools, read_only=read_only)
         app.printer.item({"tools": catalog})
         return
     try:
@@ -68,8 +71,11 @@ def group(
             mcp_tools.TOOLS,
             read_only=read_only,
             read_only_env=mcp_tools.READ_ONLY_ENV,
-            serial_reads=mcp_tools.SERIAL_READS,
+            # Remote callers share no session: each brings their own credentials, or none.
+            serial_reads=mcp_tools.SERIAL_READS and not over_http,
             timeout=timeout,
+            remote=mcp_tools.REMOTE if over_http else None,
+            remote_settings={"PROGETA_CONFIG": str(config.config_path(app.env))},
         )
         if over_http:
             from progeta_cli import mcp_http
@@ -88,7 +94,7 @@ def group(
     if over_http:
         try:
             settings = mcp_http.RemoteSettings.from_env(app.env)
-            mcp_http.check_exposure(settings, host)
+            mcp_http.check_exposure(settings, host, mcp_tools.REMOTE)
         except mcp_http.RemoteConfigError as exc:
             raise ValidationError(
                 str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
