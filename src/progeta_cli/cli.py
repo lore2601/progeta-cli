@@ -73,9 +73,17 @@ def cli(ctx: click.Context, fmt: str | None, fields: str | None, raw: bool, debu
 
 
 def _register() -> None:
-    from progeta_cli.commands import absences, auth_cmd, config_cmd, doctor, schema, timesheet
+    from progeta_cli.commands import (
+        absences,
+        auth_cmd,
+        config_cmd,
+        doctor,
+        mcp_cmd,
+        schema,
+        timesheet,
+    )
 
-    for module in (auth_cmd, timesheet, absences, config_cmd, doctor, schema):
+    for module in (auth_cmd, timesheet, absences, config_cmd, doctor, mcp_cmd, schema):
         cli.add_command(module.group)
 
 

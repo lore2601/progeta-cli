@@ -86,6 +86,7 @@ Tell it your company once: `export PROGETA_URL=https://yourcompany.progeta.com` 
 | `progeta absences balance / list / types` | Ferie, permessi, objective; requests; your company's absence types |
 | `progeta absences team [-u NAME] [--on D]` | Colleagues' absences from the company plan |
 | `progeta absences request TYPE --from D [--to D]` | File an absence request (**untested**) |
+| `progeta mcp [--read-only]` | Run as an [MCP server](docs/mcp.md) |
 | `progeta config show / init`, `doctor`, `schema` | Setup, health check, machine-readable command list |
 
 Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`, `--raw`, `--debug`.
@@ -100,6 +101,18 @@ Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`
 ## For AI agents
 
 See [docs/agents.md](docs/agents.md) and the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
+
+## MCP server
+
+The same commands are available as an [MCP](https://modelcontextprotocol.io/) server, for Claude Code, Claude Desktop, OpenAI Codex, Google Antigravity, Gemini CLI, Cursor and other clients:
+
+```bash
+pipx install --force "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli"
+claude mcp add --scope user progeta -- progeta mcp      # Claude Code
+codex mcp add progeta -- progeta mcp                    # OpenAI Codex
+```
+
+Writing tools keep the same policy and need `yes=true`; `progeta mcp --read-only` leaves them out. **[docs/mcp.md](docs/mcp.md)** has the setup for every client, the list of tools and how it works.
 
 ## License
 

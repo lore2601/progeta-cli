@@ -14,3 +14,4 @@
 - Parsers fail loudly: raise `UpstreamError(reason="unexpectedResponse")` rather than guess.
 - Do not work around access controls, and never ask for or store passwords. The login stays Google's.
 - Keep `skills/progeta/SKILL.md`, `README.md` and `docs/` in sync with the command surface, and `docs/status.md` honest about what is verified.
+- MCP mode: `mcp_server.py` is the generic bridge (keep it identical, names aside, in the sibling CLIs) and `mcp_tools.py` the list of tools. A new command must be added to `TOOLS` or, with a reason, to `EXCLUDED`: a test fails otherwise. Never expose a parameter that reads or writes local files, and update the tables in `docs/mcp.md`. The `mcp` package stays an optional extra: import it only inside functions of `mcp_server.py`.

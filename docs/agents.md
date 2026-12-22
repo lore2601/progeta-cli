@@ -2,6 +2,8 @@
 
 "How many hours am I missing this month?" is a good job for an agent. `progeta` gives it a safe, predictable interface.
 
+This page is about agents that run shell commands. For clients that use tools instead (Claude Desktop, Codex, Antigravity...), see [mcp.md](mcp.md).
+
 ## Contract
 
 | Feature | Detail |
