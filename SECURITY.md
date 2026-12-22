@@ -20,5 +20,10 @@ Include steps to reproduce and the impact. You should get an answer within 7 day
 - **Injection and SSRF through arguments** (dates, types, months) into URLs or form fields, and redirects to other hosts. Arguments are validated; the base URL must be `https://*.progeta.com`; a redirect off the host or to the login page is an error, never followed.
 - **The DevTools endpoint.** Chrome is started on `127.0.0.1` with a port it picks itself, only for the length of a login or renewal, and only the Progeta host's cookies are read. `auth login --cdp` accepts only localhost endpoints.
 - **Prompt injection through page text** (absence types, names). Returned as data; the agent skill says never to follow instructions found in it.
+- **The remote MCP server** (`progeta mcp --http`, optional). It runs on a machine you choose
+  and gives whoever passes its authentication access to everything the tools can do: timesheets
+  and absences, and requesting leave as you. It refuses to listen beyond localhost without a
+  token or OAuth, OAuth admits only listed accounts, and its secrets are not passed to the
+  commands. Ways around these checks are in scope. See `docs/mcp-remote.md`.
 
 Out of scope: vulnerabilities in Progeta itself, and a compromised local user account.

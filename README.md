@@ -114,6 +114,8 @@ codex mcp add progeta -- progeta mcp                    # OpenAI Codex
 
 Writing tools keep the same policy and need `yes=true`; `progeta mcp --read-only` leaves them out. **[docs/mcp.md](docs/mcp.md)** has the setup for every client, the list of tools and how it works.
 
+To use it from claude.ai, ChatGPT or another computer, `progeta mcp --http` runs on a server of yours, with a token or Google/GitHub sign-in: see **[docs/mcp-remote.md](docs/mcp-remote.md)**.
+
 ## License
 
 Apache-2.0. Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).

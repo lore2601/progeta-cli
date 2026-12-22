@@ -1,4 +1,4 @@
-"""``progeta mcp``: serve the CLI as an MCP server over stdio."""
+"""``progeta mcp``: serve the CLI as an MCP server, over stdio or HTTP."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import click
 from progeta_cli import __version__, mcp_server, mcp_tools
 from progeta_cli.commands._common import pass_app
 from progeta_cli.context import AppContext
-from progeta_cli.errors import SetupError
+from progeta_cli.errors import SetupError, ValidationError
 from progeta_cli.output import info
 
 
@@ -22,40 +22,86 @@ from progeta_cli.output import info
     show_default=True,
     help="Seconds before a tool call is stopped.",
 )
+@click.option("--http", "over_http", is_flag=True, help="Serve over HTTP instead of stdio.")
+@click.option(
+    "--host",
+    default="127.0.0.1",
+    show_default=True,
+    help="With --http: address to listen on. Others than localhost need authentication.",
+)
+@click.option(
+    "--port",
+    type=click.IntRange(1, 65535),
+    default=8000,
+    show_default=True,
+    help="With --http: port to listen on.",
+)
 @click.option("--list-tools", is_flag=True, help="Print the tools as JSON and exit.")
 @pass_app
 @click.pass_context
 def group(
-    ctx: click.Context, app: AppContext, read_only: bool, timeout: int, list_tools: bool
+    ctx: click.Context,
+    app: AppContext,
+    read_only: bool,
+    timeout: int,
+    over_http: bool,
+    host: str,
+    port: int,
+    list_tools: bool,
 ) -> None:
-    """Run as an MCP server (stdio), for Claude, Codex, Antigravity and other MCP clients.
+    """Run as an MCP server, for Claude, Codex, Antigravity and other MCP clients.
 
-    The client starts this command by itself: see docs/mcp.md for how to connect each one.
-    Needs the `mcp` extra: pipx install "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli".
+    By default the client starts this command by itself and talks to it over stdio: see
+    docs/mcp.md. Needs the `mcp` extra: pipx install "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli".
+
+    With --http it serves on http://HOST:PORT/mcp, for a remote server: see docs/mcp-remote.md.
+    Needs the `remote` extra. Authentication is set with PROGETA_MCP_* variables.
     """
     root = ctx.find_root().command
     if list_tools:
-        app.printer.item(
-            {"tools": mcp_server.tool_catalog(root, mcp_tools.TOOLS, read_only=read_only)}
-        )
+        catalog = mcp_server.tool_catalog(root, mcp_tools.TOOLS, read_only=read_only)
+        app.printer.item({"tools": catalog})
         return
     try:
-        server = mcp_server.build_server(
+        dispatcher = mcp_server.Dispatcher(
             root,
             mcp_tools.TOOLS,
-            version=__version__,
-            instructions=mcp_tools.INSTRUCTIONS,
             read_only=read_only,
             read_only_env=mcp_tools.READ_ONLY_ENV,
             serial_reads=mcp_tools.SERIAL_READS,
             timeout=timeout,
         )
+        if over_http:
+            from progeta_cli import mcp_http
+        else:
+            server = mcp_server.build_server(
+                dispatcher, version=__version__, instructions=mcp_tools.INSTRUCTIONS
+            )
     except ImportError as exc:
+        extra = "remote" if over_http else "mcp"
         raise SetupError(
-            "MCP mode needs the optional 'mcp' package",
-            hint="Install the extra: pipx install --force 'progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli'",
+            f"This mode needs the optional '{extra}' dependencies",
+            hint="Install the extra: pipx install --force "
+            f"'progeta-cli[{extra}] @ git+https://github.com/lore2601/progeta-cli'",
             reason="missingDependency",
         ) from exc
+    if over_http:
+        try:
+            settings = mcp_http.RemoteSettings.from_env(app.env)
+            mcp_http.check_exposure(settings, host)
+        except mcp_http.RemoteConfigError as exc:
+            raise ValidationError(
+                str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
+            ) from exc
+        mcp_http.serve_http(
+            dispatcher,
+            settings,
+            version=__version__,
+            instructions=mcp_tools.INSTRUCTIONS,
+            host=host,
+            port=port,
+        )
+        return
     if sys.stdin.isatty():
         info("Waiting for an MCP client on stdin (Ctrl-C to stop). See docs/mcp.md.")
     mcp_server.serve(server)

@@ -97,8 +97,14 @@ jobs:
           /tmp/smoke/bin/progeta --version
           /tmp/smoke/bin/progeta schema > /dev/null
           /tmp/smoke/bin/progeta mcp --list-tools > /dev/null
+          VIRTUAL_ENV=/tmp/smoke uv pip install "$(echo dist/*.whl)[remote]"
+          if /tmp/smoke/bin/progeta mcp --http --host 0.0.0.0; then exit 1; fi  # no authentication: must refuse
           /tmp/smoke/bin/progeta config show
           /tmp/smoke/bin/progeta doctor --offline
+      - name: Build the container image
+        run: |
+          docker build -t progeta-mcp .
+          docker run --rm progeta-mcp --list-tools > /dev/null
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
