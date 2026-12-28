@@ -1,7 +1,7 @@
 # progeta: timesheet, ferie and permessi from the command line
 
-[![CI](https://github.com/lore2601/progeta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lore2601/progeta-cli/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/lore2601/progeta-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/lore2601/progeta-cli/actions/workflows/codeql.yml)
+[![CI](https://github.com/rolench/progeta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/rolench/progeta-cli/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/rolench/progeta-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/rolench/progeta-cli/actions/workflows/codeql.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
@@ -62,7 +62,7 @@ $ progeta absences request ferie --from 2026-12-24 --dry-run     # preview, send
 Requires Python 3.11+. Dependencies: `click` and `requests`. Chrome/Chromium is needed only for the `--browser` fallback.
 
 ```bash
-pipx install git+https://github.com/lore2601/progeta-cli    # or: uv tool install git+https://github.com/lore2601/progeta-cli
+pipx install git+https://github.com/rolench/progeta-cli    # or: uv tool install git+https://github.com/rolench/progeta-cli
 # in Progeta: Profile > Access Tokens > create a token (long expiry), copy it, then:
 wl-paste | progeta auth login --token                        # or xclip -o -selection clipboard / pbpaste
 progeta doctor                                               # checks login and every page the CLI reads

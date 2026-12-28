@@ -18,7 +18,7 @@ from progeta_cli.errors import AuthError, NetworkError, UpstreamError
 from progeta_cli.session import Session
 
 USER_AGENT = (
-    f"Mozilla/5.0 (compatible; progeta-cli/{__version__}; +https://github.com/lore2601/progeta-cli)"
+    f"Mozilla/5.0 (compatible; progeta-cli/{__version__}; +https://github.com/rolench/progeta-cli)"
 )
 RETRY_STATUS = {429, 500, 502, 503, 504}
 LOGIN_MARKERS = ("/saml/", "/user/login", "accounts.google.com")

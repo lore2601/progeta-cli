@@ -5,7 +5,7 @@ Thanks for helping improve `progeta`!
 ## Development setup
 
 ```bash
-git clone git@github.com:lore2601/progeta-cli.git
+git clone git@github.com:rolench/progeta-cli.git
 cd progeta-cli
 uv sync
 uv run progeta --help

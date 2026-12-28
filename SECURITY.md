@@ -7,7 +7,7 @@ Only the latest released version receives security fixes.
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report it privately through
-[GitHub Security Advisories](https://github.com/lore2601/progeta-cli/security/advisories/new).
+[GitHub Security Advisories](https://github.com/rolench/progeta-cli/security/advisories/new).
 Include steps to reproduce and the impact. You should get an answer within 7 days.
 
 ## Scope and threat model

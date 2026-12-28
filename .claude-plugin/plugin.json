@@ -5,8 +5,8 @@
   "author": {
     "name": "Lorenzo Magnanelli"
   },
-  "homepage": "https://github.com/lore2601/progeta-cli",
-  "repository": "https://github.com/lore2601/progeta-cli",
+  "homepage": "https://github.com/rolench/progeta-cli",
+  "repository": "https://github.com/rolench/progeta-cli",
   "license": "Apache-2.0",
   "keywords": ["progeta", "timesheet", "vacation", "leave", "skills"]
 }
