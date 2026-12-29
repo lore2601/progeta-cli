@@ -13,4 +13,4 @@
 - Fixtures in `tests/fixtures/` are **synthetic** (no real names, hours or tokens). Never commit cookies, tokens, HAR files or real timesheets.
 - Parsers fail loudly: raise `UpstreamError(reason="unexpectedResponse")` rather than guess.
 - Do not work around access controls, and never ask for or store passwords. The login stays Google's.
-- Keep `skills/progeta/SKILL.md`, `README.md` and `docs/` in sync with the command surface, and `docs/status.md` honest about what is verified.
+- Keep `skills/progeta/SKILL.md` and `README.md` in sync with the command surface, and the README honest about what is verified.
