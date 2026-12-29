@@ -101,6 +101,10 @@ Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`
 
 See the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
 
+## MCP server
+
+An experimental [MCP](https://modelcontextprotocol.io/) server, local and remote, lives in the [`mcp` branch](https://github.com/rolench/progeta-cli/tree/mcp) with its own instructions. It is not in the released package, and it has not been tried in real use yet.
+
 ## License
 
 Apache-2.0. Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
