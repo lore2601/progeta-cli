@@ -6,7 +6,7 @@
 
 - [ ] Tests added or updated (`uv run pytest`)
 - [ ] `uv run ruff format --check src tests && uv run ruff check src tests && uv run mypy` pass
-- [ ] User-facing changes documented in `README.md` / `docs/` and `CHANGELOG.md` (Unreleased)
+- [ ] User-facing changes documented in `README.md` and `CHANGELOG.md` (Unreleased)
 - [ ] Anything that changes data in Progeta goes through `guard_write` (policy, `--dry-run`, `--yes`)
 - [ ] New arguments are validated in `validation.py`
-- [ ] New pages or endpoints are recorded in `docs/status.md` (verified or not)
+- [ ] New pages or endpoints are marked in `README.md` as verified or not

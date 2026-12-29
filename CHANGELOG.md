@@ -9,10 +9,10 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - MCP mode: `progeta mcp` serves the CLI as a stdio MCP server for Claude, Codex, Antigravity,
-  Gemini CLI and other clients, with `--read-only`. It needs the new `mcp` extra. See `docs/mcp.md`.
+  Gemini CLI and other clients, with `--read-only`. It needs the new `mcp` extra.
 - Remote MCP server: `progeta mcp --http` serves the tools over HTTP with FastMCP, with
   authentication, and never uses credentials stored on the server. It needs the new `remote` extra;
-  a `Dockerfile` is included. See `docs/mcp-remote.md`.
+  a `Dockerfile` is included.
 
 ## [0.2.0] - 2026-12-20
 

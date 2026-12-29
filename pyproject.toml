@@ -43,10 +43,10 @@ remote = ["fastmcp>=4.2,<5"]
 progeta = "progeta_cli.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/lore2601/progeta-cli"
-Documentation = "https://github.com/lore2601/progeta-cli#readme"
-Issues = "https://github.com/lore2601/progeta-cli/issues"
-Changelog = "https://github.com/lore2601/progeta-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/rolench/progeta-cli"
+Documentation = "https://github.com/rolench/progeta-cli#readme"
+Issues = "https://github.com/rolench/progeta-cli/issues"
+Changelog = "https://github.com/rolench/progeta-cli/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -67,7 +67,7 @@ path = "src/progeta_cli/__init__.py"
 packages = ["src/progeta_cli"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "docs", "skills", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src", "tests", "skills", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.ruff]
 line-length = 100

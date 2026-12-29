@@ -165,8 +165,12 @@ def google_user(claims: Mapping[str, Any]) -> set[str]:
 
 
 def github_user(claims: Mapping[str, Any]) -> set[str]:
-    """The user name and the numeric id, which (unlike the name) never changes hands."""
-    return {str(claims[key]).lower() for key in ("login", "sub") if claims.get(key)}
+    """The user name and the numeric id, which (unlike the name) never changes hands.
+
+    A name made only of digits is left out: it could be the id of somebody else.
+    """
+    login, user_id = str(claims.get("login") or "").lower(), str(claims.get("sub") or "")
+    return {value for value in (user_id, "" if login.isdigit() else login) if value}
 
 
 class ListedGoogle(GoogleProvider):

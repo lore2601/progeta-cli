@@ -1,7 +1,7 @@
 # progeta: timesheet, ferie and permessi from the command line
 
-[![CI](https://github.com/lore2601/progeta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lore2601/progeta-cli/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/lore2601/progeta-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/lore2601/progeta-cli/actions/workflows/codeql.yml)
+[![CI](https://github.com/rolench/progeta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/rolench/progeta-cli/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/rolench/progeta-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/rolench/progeta-cli/actions/workflows/codeql.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
@@ -11,7 +11,7 @@ It does what you can already do in your browser, with your own account: it reads
 
 > **Not tested yet: `absences request`.** Everything that *reads* has been run against a real Progeta, but the command that *files* a vacation or leave request has never been submitted for real (only previewed with `--dry-run`, which does not send anything). Its form fields were read from the page, so it may be rejected, may need adjustments for your company, and the answer is not parsed. Use `--dry-run` first, then check `progeta absences list --pending` in the web app, and expect to fix things. Reports are welcome.
 
-> **Unofficial.** Not affiliated with or endorsed by Progeta/Sinapto. It scrapes pages and calls endpoints that the web app itself uses, which can change without notice: see [docs/status.md](docs/status.md) for what has been verified against the real site and what has not.
+> **Unofficial.** Not affiliated with or endorsed by Progeta/Sinapto. It scrapes pages and calls endpoints that the web app itself uses, which can change without notice. Login with a token, `timesheet` and `absences balance|list|team` were run against the real site; whether `keepalive` extends a session is not known.
 
 ```console
 $ progeta timesheet month
@@ -54,7 +54,7 @@ $ progeta absences request ferie --from 2026-12-24 --dry-run     # preview, send
 - **Vacation and leave.** Remaining ferie, permessi and objective hours; your requests and their status (`absences balance|list`).
 - **Colleagues.** `absences team -u rossi --from today --to 2026-12-31` shows who is off and when, from the company holiday plan (the same grid you see in the site): planned vs. waiting for approval, merged into periods, half days included. `--on DATE` answers "who is out on that day?".
 - **Requests (untested).** `absences request ferie --from ... --to ...` with preview, confirmation and read-only mode. **Never submitted for real: see the notice above.** Absence types and their ids are read from your own Progeta, nothing is hard-coded.
-- **Login that lasts.** Progeta signs the browser in with Google (SAML), which a CLI cannot do alone. The simple way out is Progeta's own **personal access token** (`/user/user-tokens`): `wl-paste | progeta auth login --token` and you are done, no Google and no Chrome, until the token expires. As a fallback, `progeta auth login --browser` signs in through a dedicated Chrome profile, `auth refresh` tries to renew it headlessly, `auth keepalive` pings Progeta and `auth service` prints a systemd unit. Details: [docs/auth.md](docs/auth.md).
+- **Login that lasts.** Progeta signs the browser in with Google (SAML), which a CLI cannot do alone. The simple way out is Progeta's own **personal access token** (`/user/user-tokens`): `wl-paste | progeta auth login --token` and you are done, no Google and no Chrome, until the token expires. As a fallback, `progeta auth login --browser` signs in through a dedicated Chrome profile, `auth refresh` tries to renew it headlessly, `auth keepalive` pings Progeta and `auth service` prints a systemd unit. Prefer the token: in our test on a real Workspace account the headless renewal did not work, because Google asked to sign in again. For CI, `PROGETA_TOKEN` avoids writing anything to disk.
 - **Agent-friendly:** JSON when piped, `--fields`, stable exit codes, JSON errors with hints, `progeta schema`, a ready-made [agent skill](skills/progeta/SKILL.md) and a Claude Code plugin.
 
 ## Install
@@ -62,7 +62,7 @@ $ progeta absences request ferie --from 2026-12-24 --dry-run     # preview, send
 Requires Python 3.11+. Dependencies: `click` and `requests`. Chrome/Chromium is needed only for the `--browser` fallback.
 
 ```bash
-pipx install git+https://github.com/lore2601/progeta-cli    # or: uv tool install git+https://github.com/lore2601/progeta-cli
+pipx install git+https://github.com/rolench/progeta-cli    # or: uv tool install git+https://github.com/rolench/progeta-cli
 # in Progeta: Profile > Access Tokens > create a token (long expiry), copy it, then:
 wl-paste | progeta auth login --token                        # or xclip -o -selection clipboard / pbpaste
 progeta doctor                                               # checks login and every page the CLI reads
@@ -86,7 +86,7 @@ Tell it your company once: `export PROGETA_URL=https://yourcompany.progeta.com` 
 | `progeta absences balance / list / types` | Ferie, permessi, objective; requests; your company's absence types |
 | `progeta absences team [-u NAME] [--on D]` | Colleagues' absences from the company plan |
 | `progeta absences request TYPE --from D [--to D]` | File an absence request (**untested**) |
-| `progeta mcp [--read-only]` | Run as an [MCP server](docs/mcp.md) |
+| `progeta mcp [--read-only]` | Run as an [MCP server](#mcp-server) |
 | `progeta config show / init`, `doctor`, `schema` | Setup, health check, machine-readable command list |
 
 Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`, `--raw`, `--debug`.
@@ -100,21 +100,49 @@ Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`
 
 ## For AI agents
 
-See [docs/agents.md](docs/agents.md) and the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
+See the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
 
 ## MCP server
 
-The same commands are available as an [MCP](https://modelcontextprotocol.io/) server, for Claude Code, Claude Desktop, OpenAI Codex, Google Antigravity, Gemini CLI, Cursor and other clients:
+> **Experimental, on the `mcp` branch only.** It is not in the released package, and it has only been checked with automated tests: nobody has used it with a real client or a real account yet. Please [report](https://github.com/rolench/progeta-cli/issues) what does not work.
+
+The same commands are available as a local [MCP](https://modelcontextprotocol.io/) server, for clients that do not run shell commands:
 
 ```bash
-pipx install --force "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli"
+pipx install --force "progeta-cli[mcp] @ git+https://github.com/rolench/progeta-cli@mcp"
 claude mcp add --scope user progeta -- progeta mcp      # Claude Code
-codex mcp add progeta -- progeta mcp                    # OpenAI Codex
 ```
 
-Writing tools keep the same policy and need `yes=true`; `progeta mcp --read-only` leaves them out. **[docs/mcp.md](docs/mcp.md)** has the setup for every client, the list of tools and how it works.
+For Claude Desktop and others, add a stdio server with command `progeta` (its full path) and argument `mcp`. Writing tools keep the same policy and need `yes=true`; `progeta mcp --read-only` leaves them out. `progeta mcp --list-tools` prints the tools. If an agent can run shell commands, the skill is enough.
 
-To use it from claude.ai, ChatGPT or another computer, `progeta mcp --http` runs on a server, with authentication. It never uses credentials stored there: each person sends their own token. See **[docs/mcp-remote.md](docs/mcp-remote.md)**.
+### Remote server
+
+`progeta mcp --http` (extra `remote`, or the [`Dockerfile`](Dockerfile)) serves the tools over HTTP. It does not listen beyond localhost without authentication. Each caller sends their own credentials in the headers `X-Progeta-Token`, and sees only what those allow. Credentials stored on the server are never used. Who may call it at all is a separate choice:
+
+| Variable | Value |
+|---|---|
+| `PROGETA_MCP_TOKEN` | A shared secret of at least 32 characters (`openssl rand -hex 32`), sent as `Authorization: Bearer` |
+| `PROGETA_MCP_OAUTH`, `PROGETA_MCP_OAUTH_CLIENT_ID`, `PROGETA_MCP_OAUTH_CLIENT_SECRET` | Instead of the token, or with it: `google` or `github`, and the OAuth app you create, with callback `https://YOUR-HOST/auth/callback` |
+| `PROGETA_MCP_ALLOWED_USERS` | Who may log in: Google e-mail addresses, or GitHub user names or numeric ids (safer; a name made only of digits is not accepted) |
+| `PROGETA_MCP_PUBLIC_URL` | `https://YOUR-HOST` |
+| `PROGETA_URL` | The address of your Progeta |
+
+With the variables in `mcp.env` (`chmod 600`):
+
+```bash
+docker build -t progeta-mcp "https://github.com/rolench/progeta-cli.git#mcp"
+docker run -d --name progeta-mcp --restart unless-stopped --env-file mcp.env \
+  -p 127.0.0.1:8000:8000 -v progeta-data:/data progeta-mcp --read-only
+caddy reverse-proxy --from YOUR-HOST --to 127.0.0.1:8000     # HTTPS
+```
+
+```bash
+claude mcp add --scope user --transport http progeta https://YOUR-HOST/mcp \
+  --header "Authorization: Bearer $PROGETA_MCP_TOKEN" \
+  --header "X-Progeta-Token: $PROGETA_TOKEN"
+```
+
+claude.ai works only if its connector form lets you add those headers. ChatGPT cannot send them.
 
 ## License
 

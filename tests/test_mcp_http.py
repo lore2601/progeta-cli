@@ -167,6 +167,7 @@ def test_oauth_and_token_together() -> None:
         ("github", {"login": "Octocat", "sub": "1"}, True),
         ("github", {"login": "renamed", "sub": "583231"}, True),
         ("github", {"login": "someone", "sub": "2", "email": "octocat"}, False),
+        ("github", {"login": "583231", "sub": "2"}, False),  # a name that looks like an id
         ("github", {}, False),
     ],
 )

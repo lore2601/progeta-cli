@@ -52,9 +52,10 @@ def group(
     """Run as an MCP server, for Claude, Codex, Antigravity and other MCP clients.
 
     By default the client starts this command by itself and talks to it over stdio: see
-    docs/mcp.md. Needs the `mcp` extra: pipx install "progeta-cli[mcp] @ git+https://github.com/lore2601/progeta-cli".
+    the README. Needs the `mcp` extra: pipx install
+    "progeta-cli[mcp] @ git+https://github.com/rolench/progeta-cli@mcp".
 
-    With --http it serves on http://HOST:PORT/mcp, for a remote server: see docs/mcp-remote.md.
+    With --http it serves on http://HOST:PORT/mcp, for a remote server: see the README.
     Needs the `remote` extra. Authentication is set with PROGETA_MCP_* variables. In this mode the
     credentials stored on the server are never used.
     """
@@ -88,7 +89,7 @@ def group(
         raise SetupError(
             f"This mode needs the optional '{extra}' dependencies",
             hint="Install the extra: pipx install --force "
-            f"'progeta-cli[{extra}] @ git+https://github.com/lore2601/progeta-cli'",
+            f"'progeta-cli[{extra}] @ git+https://github.com/rolench/progeta-cli@mcp'",
             reason="missingDependency",
         ) from exc
     if over_http:
@@ -97,7 +98,7 @@ def group(
             mcp_http.check_exposure(settings, host, mcp_tools.REMOTE)
         except mcp_http.RemoteConfigError as exc:
             raise ValidationError(
-                str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
+                str(exc), hint='See "Remote server" in the README.', reason="unsafeOrInvalidSetup"
             ) from exc
         mcp_http.serve_http(
             dispatcher,
@@ -109,5 +110,5 @@ def group(
         )
         return
     if sys.stdin.isatty():
-        info("Waiting for an MCP client on stdin (Ctrl-C to stop). See docs/mcp.md.")
+        info("Waiting for an MCP client on stdin (Ctrl-C to stop). See the README.")
     mcp_server.serve(server)

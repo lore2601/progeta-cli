@@ -5,7 +5,7 @@ Thanks for helping improve `progeta`!
 ## Development setup
 
 ```bash
-git clone git@github.com:lore2601/progeta-cli.git
+git clone git@github.com:rolench/progeta-cli.git
 cd progeta-cli
 uv sync
 uv run progeta --help
@@ -31,7 +31,7 @@ Unit tests never touch the real Progeta: HTTP is mocked with [`responses`](https
 - **Validate every argument** with `progeta_cli.validation` before it reaches a URL or a form; agents generate arguments.
 - **Parsers fail loudly** with `reason="unexpectedResponse"`.
 - **Synthetic fixtures only.** Do not commit real timesheets, names, cookies or tokens.
-- Update `README.md`, `docs/`, `skills/progeta/SKILL.md` and `CHANGELOG.md` (Unreleased) for user-facing changes.
+- Update `README.md`, `skills/progeta/SKILL.md` and `CHANGELOG.md` (Unreleased) for user-facing changes.
 
 ## Commit messages
 

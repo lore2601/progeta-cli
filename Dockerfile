@@ -1,4 +1,4 @@
-# Remote MCP server: see docs/mcp-remote.md
+# Remote MCP server: see README.md, "Remote server"
 FROM python:3.13-slim AS build
 RUN pip install --no-cache-dir "uv>=0.9,<1"
 WORKDIR /src
