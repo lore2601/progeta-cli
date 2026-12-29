@@ -11,7 +11,7 @@ It does what you can already do in your browser, with your own account: it reads
 
 > **Not tested yet: `absences request`.** Everything that *reads* has been run against a real Progeta, but the command that *files* a vacation or leave request has never been submitted for real (only previewed with `--dry-run`, which does not send anything). Its form fields were read from the page, so it may be rejected, may need adjustments for your company, and the answer is not parsed. Use `--dry-run` first, then check `progeta absences list --pending` in the web app, and expect to fix things. Reports are welcome.
 
-> **Unofficial.** Not affiliated with or endorsed by Progeta/Sinapto. It scrapes pages and calls endpoints that the web app itself uses, which can change without notice: see [docs/status.md](docs/status.md) for what has been verified against the real site and what has not.
+> **Unofficial.** Not affiliated with or endorsed by Progeta/Sinapto. It scrapes pages and calls endpoints that the web app itself uses, which can change without notice. Login with a token, `timesheet` and `absences balance|list|team` were run against the real site; whether `keepalive` extends a session is not known.
 
 ```console
 $ progeta timesheet month
@@ -54,7 +54,7 @@ $ progeta absences request ferie --from 2026-12-24 --dry-run     # preview, send
 - **Vacation and leave.** Remaining ferie, permessi and objective hours; your requests and their status (`absences balance|list`).
 - **Colleagues.** `absences team -u rossi --from today --to 2026-12-31` shows who is off and when, from the company holiday plan (the same grid you see in the site): planned vs. waiting for approval, merged into periods, half days included. `--on DATE` answers "who is out on that day?".
 - **Requests (untested).** `absences request ferie --from ... --to ...` with preview, confirmation and read-only mode. **Never submitted for real: see the notice above.** Absence types and their ids are read from your own Progeta, nothing is hard-coded.
-- **Login that lasts.** Progeta signs the browser in with Google (SAML), which a CLI cannot do alone. The simple way out is Progeta's own **personal access token** (`/user/user-tokens`): `wl-paste | progeta auth login --token` and you are done, no Google and no Chrome, until the token expires. As a fallback, `progeta auth login --browser` signs in through a dedicated Chrome profile, `auth refresh` tries to renew it headlessly, `auth keepalive` pings Progeta and `auth service` prints a systemd unit. Details: [docs/auth.md](docs/auth.md).
+- **Login that lasts.** Progeta signs the browser in with Google (SAML), which a CLI cannot do alone. The simple way out is Progeta's own **personal access token** (`/user/user-tokens`): `wl-paste | progeta auth login --token` and you are done, no Google and no Chrome, until the token expires. As a fallback, `progeta auth login --browser` signs in through a dedicated Chrome profile, `auth refresh` tries to renew it headlessly, `auth keepalive` pings Progeta and `auth service` prints a systemd unit. Prefer the token: in our test on a real Workspace account the headless renewal did not work, because Google asked to sign in again. For CI, `PROGETA_TOKEN` avoids writing anything to disk.
 - **Agent-friendly:** JSON when piped, `--fields`, stable exit codes, JSON errors with hints, `progeta schema`, a ready-made [agent skill](skills/progeta/SKILL.md) and a Claude Code plugin.
 
 ## Install
@@ -99,7 +99,7 @@ Global options go **before** the command: `-f json|ndjson|table`, `--fields a,b`
 
 ## For AI agents
 
-See [docs/agents.md](docs/agents.md) and the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
+See the skill in [skills/progeta/SKILL.md](skills/progeta/SKILL.md). Install it as a Claude Code plugin from this repository (`.claude-plugin/`).
 
 ## License
 
